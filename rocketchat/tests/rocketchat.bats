@@ -79,6 +79,7 @@ setup_file() {
   run helm template "$DEPLOYMENT_NAME" "$ROCKETCHAT_CHART_DIR" \
     --show-only templates/chat-deployment.yaml
   [[ "$status" -eq 0 ]]
+  output=${output//$'\r'/}
   [[ "$output" == *$'livenessProbe:\n          httpGet:\n            path: /livez\n'* ]]
   [[ "$output" == *$'readinessProbe:\n          httpGet:\n            path: /readyz\n'* ]]
 }
