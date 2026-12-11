@@ -417,10 +417,14 @@ persistence:
 ```
 
 If you set `persistence.existingClaim`, the existing claim must support
-`ReadWriteMany`. For deployments already using a `ReadWriteOnce` claim,
-provision a new shared claim and migrate the uploads before switching
-`persistence.existingClaim` and scaling. You can also use a shared Rocket.Chat
-upload backend, such as GridFS or object storage, without an uploads PVC.
+`ReadWriteMany`. When migrating from a `ReadWriteOnce` claim, provision the
+shared claim, stop writes, and back up and copy the uploads before changing
+`persistence.existingClaim`. Helm can delete the old chart-managed PVC during
+that upgrade. Verify access to the copied uploads before scaling.
+
+For new deployments, you can also use a shared Rocket.Chat upload backend,
+such as object storage or GridFS, without an uploads PVC. Changing storage
+backends does not move existing uploads. See [File Storage](https://docs.rocket.chat/docs/file-storage).
 
 By default, this chart creates one MongoDB instance as a Primary in a replicaset.  This is the minimum requirement to run Rocket.Chat 1.x+.    You can also scale up the capacity and availability of the MongoDB cluster independently.  Please see the [MongoDB chart](https://github.com/bitnami/charts/tree/master/bitnami/mongodb) for configuration information.
 
