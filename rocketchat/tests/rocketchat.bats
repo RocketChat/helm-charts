@@ -74,6 +74,20 @@ setup_file() {
   helm_dry_run
 }
 
+# bats test_tags=pre
+@test "multiple replicas use one ReadWriteMany upload claim when configured" {
+  run helm template upload-storage "$ROCKETCHAT_CHART_DIR" \
+    --set replicaCount=3,persistence.enabled=true,persistence.accessMode=ReadWriteMany,persistence.storageClass=shared-uploads \
+    --show-only templates/pvc.yaml --show-only templates/chat-deployment.yaml
+  [[ "$status" -eq 0 ]]
+  output=${output//$'\r'/}
+  [[ "$output" == *$'kind: PersistentVolumeClaim\napiVersion: v1\nmetadata:\n  name: upload-storage-rocketchat\n'* ]]
+  [[ "$output" == *$'accessModes:\n    - "ReadWriteMany"\n'* ]]
+  [[ "$output" == *'storageClassName: "shared-uploads"'* ]]
+  [[ "$output" == *'replicas: 3'* ]]
+  [[ "$output" == *'claimName: upload-storage-rocketchat'* ]]
+}
+
 # bats test_tags=pre,deploy
 @test "verify packaging chart" {
   [[ -f "$ROCKETCHAT_CHART_ARCHIVE" ]] &&
