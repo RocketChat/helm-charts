@@ -74,6 +74,14 @@ setup_file() {
   helm_dry_run
 }
 
+# bats test_tags=pre
+@test "monolith rendering omits the account microservice manifest" {
+  run helm template "$DEPLOYMENT_NAME" "$ROCKETCHAT_CHART_DIR" \
+    --set microservices.enabled=false
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *"Source: rocketchat/templates/microservices-account-deployment.yaml"* ]]
+}
+
 # bats test_tags=pre,deploy
 @test "verify packaging chart" {
   [[ -f "$ROCKETCHAT_CHART_ARCHIVE" ]] &&

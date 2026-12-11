@@ -105,4 +105,4 @@ spec:
       terminationGracePeriodSeconds: 30
 {{- end }}
 
-# vi: ts=8 et sw=2 smarttab
+{{/* vi: ts=8 et sw=2 smarttab */}}
