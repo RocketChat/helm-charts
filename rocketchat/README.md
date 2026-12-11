@@ -400,6 +400,28 @@ To increase the capacity of the server, you can scale up the number of Rocket.Ch
 $ kubectl scale --replicas=3 deployment/rocketchat
 ```
 
+If you use filesystem storage for uploads (`persistence.enabled: true`), all
+Rocket.Chat replicas mount the same claim at `/app/uploads`. The default
+`ReadWriteOnce` mode allows multiple pods on a single node to share the volume.
+Pods scheduled on different nodes can get a `Multi-Attach` error.
+
+For replicas on multiple nodes, choose a storage class that supports
+`ReadWriteMany` and configure the chart to request that mode:
+
+```yaml
+replicaCount: 3
+persistence:
+  enabled: true
+  storageClass: your-rwx-storage-class
+  accessMode: ReadWriteMany
+```
+
+If you set `persistence.existingClaim`, the existing claim must support
+`ReadWriteMany`. For deployments already using a `ReadWriteOnce` claim,
+provision a new shared claim and migrate the uploads before switching
+`persistence.existingClaim` and scaling. You can also use a shared Rocket.Chat
+upload backend, such as GridFS or object storage, without an uploads PVC.
+
 By default, this chart creates one MongoDB instance as a Primary in a replicaset.  This is the minimum requirement to run Rocket.Chat 1.x+.    You can also scale up the capacity and availability of the MongoDB cluster independently.  Please see the [MongoDB chart](https://github.com/bitnami/charts/tree/master/bitnami/mongodb) for configuration information.
 
 For information on running Rocket.Chat in scaled configurations, see the [documentation](https://rocket.chat/docs/installation/docker-containers/high-availability-install/#guide-to-install-rocketchat-as-ha-with-mongodb-replicaset-as-backend) for more details.
