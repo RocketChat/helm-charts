@@ -74,6 +74,16 @@ setup_file() {
   helm_dry_run
 }
 
+# bats test_tags=pre
+@test "main deployment renders separate liveness and readiness paths" {
+  run helm template "$DEPLOYMENT_NAME" "$ROCKETCHAT_CHART_DIR" \
+    --show-only templates/chat-deployment.yaml
+  [[ "$status" -eq 0 ]]
+  output=${output//$'\r'/}
+  [[ "$output" == *$'livenessProbe:\n          httpGet:\n            path: /livez\n'* ]]
+  [[ "$output" == *$'readinessProbe:\n          httpGet:\n            path: /readyz\n'* ]]
+}
+
 # bats test_tags=pre,deploy
 @test "verify packaging chart" {
   [[ -f "$ROCKETCHAT_CHART_ARCHIVE" ]] &&

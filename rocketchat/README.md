@@ -392,6 +392,18 @@ extraInitContainers:
 whatever you've set for the main container — no need to duplicate the image reference as a
 separate literal that can drift on upgrade. 
 
+### HTTP health probes
+
+The chart uses `/livez` for liveness and `/readyz` for readiness. If you pin
+a Rocket.Chat image older than 7.11.0, override both paths:
+
+```yaml
+livenessProbe:
+  path: /health
+readinessProbe:
+  path: /health
+```
+
 ### Increasing Server Capacity and HA Setup
 
 To increase the capacity of the server, you can scale up the number of Rocket.Chat server instances across available computing resources in your cluster, for example,

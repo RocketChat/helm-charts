@@ -18,6 +18,12 @@ microservices:
 nats:
   enabled: true
 
+# The integration test can run Rocket.Chat versions older than 7.11.0.
+livenessProbe:
+  path: /health
+readinessProbe:
+  path: /health
+
 host: "${ROCKETCHAT_HOST}"
 image:
   tag: "${ROCKETCHAT_TAG}"
