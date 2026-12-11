@@ -361,7 +361,7 @@ podMonitor:
 ##
 livenessProbe:
   enabled: true
-  path: /health
+  path: /livez
   initialDelaySeconds: 60
   periodSeconds: 15
   timeoutSeconds: 5
@@ -370,7 +370,7 @@ livenessProbe:
 
 readinessProbe:
   enabled: true
-  path: /health
+  path: /readyz
   initialDelaySeconds: 10
   periodSeconds: 15
   timeoutSeconds: 5
