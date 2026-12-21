@@ -264,3 +264,15 @@ hostAliases:
 {{- end }}
 {{- end }}
 {{- end -}}
+
+{{/*
+Deployment update strategy. Drops rollingUpdate for Recreate, because the default
+rollingUpdate values would otherwise be merged in and rejected by the API server.
+*/}}
+{{- define "rocketchat.strategy" -}}
+{{- if eq (.type | default "RollingUpdate") "Recreate" -}}
+type: Recreate
+{{- else -}}
+{{- toYaml . -}}
+{{- end -}}
+{{- end -}}

@@ -50,6 +50,27 @@ extraHosts: []
 replicaCount: 1
 minAvailable: 1
 
+## Update strategy of the Rocket.Chat deployment
+## Ref: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy
+## With more than one replica, maxUnavailable: 0 keeps every old pod until its replacement is ready
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 1
+
+## Lifecycle hooks of the rocketchat container
+## Ref: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/
+## A preStop sleep keeps a terminating pod serving until it is removed from the Service endpoints
+# lifecycle:
+#   preStop:
+#     sleep:
+#       seconds: 10
+lifecycle: {}
+
+## Seconds a pod gets to shut down before it is killed (Kubernetes default: 30)
+# terminationGracePeriodSeconds: 30
+
 smtp:
   enabled: false
   username:
@@ -398,6 +419,15 @@ microservices:
   ## Parameters for each deployment:
   presence:
     replicas: 1
+    # Update strategy, container lifecycle hooks and termination grace period,
+    # see the top-level strategy / lifecycle / terminationGracePeriodSeconds values
+    strategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 1
+        maxUnavailable: 1
+    lifecycle: {}
+    terminationGracePeriodSeconds: 30
     image:
       repository: rocketchat/presence-service
       pullPolicy: IfNotPresent
@@ -409,6 +439,15 @@ microservices:
 
   ddpStreamer:
     replicas: 1
+    # Update strategy, container lifecycle hooks and termination grace period,
+    # see the top-level strategy / lifecycle / terminationGracePeriodSeconds values
+    strategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 1
+        maxUnavailable: 1
+    lifecycle: {}
+    terminationGracePeriodSeconds: 30
     image:
       repository: rocketchat/ddp-streamer-service
       pullPolicy: IfNotPresent
@@ -420,6 +459,15 @@ microservices:
 
   account:
     replicas: 1
+    # Update strategy, container lifecycle hooks and termination grace period,
+    # see the top-level strategy / lifecycle / terminationGracePeriodSeconds values
+    strategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 1
+        maxUnavailable: 1
+    lifecycle: {}
+    terminationGracePeriodSeconds: 30
     image:
       repository: rocketchat/account-service
       pullPolicy: IfNotPresent
@@ -431,6 +479,15 @@ microservices:
 
   authorization:
     replicas: 1
+    # Update strategy, container lifecycle hooks and termination grace period,
+    # see the top-level strategy / lifecycle / terminationGracePeriodSeconds values
+    strategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 1
+        maxUnavailable: 1
+    lifecycle: {}
+    terminationGracePeriodSeconds: 30
     image:
       repository: rocketchat/authorization-service
       pullPolicy: IfNotPresent

@@ -19,10 +19,7 @@ spec:
       app.kubernetes.io/name: {{ .Release.Name }}-presence
       app.kubernetes.io/instance: {{ .Release.Name }}
   strategy:
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 1
-    type: RollingUpdate
+    {{- include "rocketchat.strategy" .Values.microservices.presence.strategy | nindent 4 }}
   template:
     metadata:
       labels:
@@ -83,6 +80,10 @@ spec:
         - name: MS_METRICS_PORT
           value: {{ .Values.prometheusScraping.msPort | default "9458" | quote }}
         {{- end }}
+        {{- with .Values.microservices.presence.lifecycle }}
+        lifecycle:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
         ports:
         {{- if .Values.prometheusScraping.enabled }}
         - name: ms-metrics
@@ -103,7 +104,7 @@ spec:
       restartPolicy: Always
       schedulerName: default-scheduler
       securityContext: {}
-      terminationGracePeriodSeconds: 30
+      terminationGracePeriodSeconds: {{ .Values.microservices.presence.terminationGracePeriodSeconds | default 30 }}
 {{- end }}
 
 {{/* vi: ts=8 et sw=2 smarttab */}}

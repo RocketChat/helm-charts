@@ -74,6 +74,34 @@ setup_file() {
   helm_dry_run
 }
 
+# bats test_tags=pre
+@test "deployments render the configured update strategy and lifecycle hooks" {
+  run helm template "$DEPLOYMENT_NAME" "$ROCKETCHAT_CHART_DIR" \
+    --set microservices.enabled=true \
+    --set strategy.rollingUpdate.maxUnavailable=0 \
+    --set lifecycle.preStop.sleep.seconds=10 \
+    --set terminationGracePeriodSeconds=45 \
+    --set microservices.ddpStreamer.strategy.rollingUpdate.maxUnavailable=0 \
+    --set microservices.ddpStreamer.lifecycle.preStop.sleep.seconds=10 \
+    --set microservices.ddpStreamer.terminationGracePeriodSeconds=45 \
+    --set microservices.presence.strategy.type=Recreate \
+    --show-only templates/chat-deployment.yaml \
+    --show-only templates/microservices-ddp-streamer-deployment.yaml \
+    --show-only templates/microservices-presence-deployment.yaml \
+    --show-only templates/microservices-account-deployment.yaml
+  [[ "$status" -eq 0 ]]
+  output=${output//$'\r'/}
+  # chat and ddp-streamer: no pod may go away before its replacement is ready
+  [[ "$(grep -c 'maxUnavailable: 0' <<<"$output")" -eq 2 ]]
+  [[ "$(grep -c 'terminationGracePeriodSeconds: 45' <<<"$output")" -eq 2 ]]
+  [[ "$(grep -c $'preStop:' <<<"$output")" -eq 2 ]]
+  # Recreate must not carry the default rollingUpdate block
+  [[ "$output" == *$'strategy:\n    type: Recreate\n  template:'* ]]
+  # untouched deployments keep the previous defaults
+  [[ "$(grep -c 'maxUnavailable: 1' <<<"$output")" -eq 1 ]]
+  [[ "$(grep -c 'terminationGracePeriodSeconds: 30' <<<"$output")" -eq 2 ]]
+}
+
 # bats test_tags=pre,deploy
 @test "verify packaging chart" {
   [[ -f "$ROCKETCHAT_CHART_ARCHIVE" ]] &&
