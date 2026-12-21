@@ -17,10 +17,7 @@ spec:
       app.kubernetes.io/name: {{ include "rocketchat.name" . }}
       app.kubernetes.io/instance: {{ .Release.Name }}
   strategy:
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 1
-    type: RollingUpdate
+    {{- include "rocketchat.strategy" .Values.strategy | nindent 4 }}
   template:
     metadata:
       labels:
@@ -46,6 +43,9 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ template "rocketchat.serviceAccountName" . }}
+      {{- with .Values.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ . }}
+      {{- end }}
       {{- if .Values.extraInitContainers }}
       initContainers:
         {{- include "common.tplvalues.render" (dict "value" .Values.extraInitContainers "context" $) | nindent 8 }}
@@ -186,6 +186,10 @@ spec:
         {{end}}
         {{- with .Values.containerSecurityContext }}
         securityContext:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .Values.lifecycle }}
+        lifecycle:
           {{- toYaml . | nindent 10 }}
         {{- end }}
         ports:
